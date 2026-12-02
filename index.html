@@ -527,22 +527,18 @@ TASK: Rank entities in {CATEGORY} by SURGE in news coverage worldwide — how fa
 
 SURGE DEFINITION (approximates Tally):
 Surge = (Current Window Count + g) / (effective Baseline + g)
-
-- Current Window Count = article count in the last 7 complete UTC days
-- Baseline is built from three prior weeks, weighted toward the most recent one (see Baseline weighting below) — not a flat 21-day average
-- g = typical baseline of the group, approximated as the LOWER-QUARTILE Baseline (7-day equivalent) of candidates with Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, NOT the median. The candidate pool here (15-25 entities) already skews toward prominent, higher-baseline entities compared to Tally's full-category pool (thousands of entities, mostly low-baseline). Using the lower quartile instead of the median partly corrects for this skew, but Surge values here will still run closer to 1.0 than Tally's own — compare RANK ORDER against MACS, not the raw Surge numbers.
-- A surge of 1.0 is normal. A surge of 2.0 means at least twice the usual volume, damped toward 1.0 for small entities.
-
+Current Window Count = article count in the last 7 complete UTC days
+Baseline is built from three prior weeks, weighted toward the most recent one (see Baseline weighting below) — not a flat 21-day average
+g = typical baseline of the group, approximated as the LOWER-QUARTILE Baseline (7-day equivalent) of candidates with Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, NOT the median. The candidate pool here already skews toward prominent, higher-baseline entities compared to Tally's full-category pool (thousands of entities, mostly low-baseline). Using the lower quartile instead of the median partly corrects for this skew, but Surge values here will still run closer to 1.0 than Tally's own — compare RANK ORDER against MACS, not the raw Surge numbers.
+A surge of 1.0 is normal. A surge of 2.0 means at least twice the usual volume, damped toward 1.0 for small entities.
 Report Surge as a decimal (e.g. 2.30), never as a percentage.
 This is not velocity. Do not rank by (Current − Baseline) / Baseline.
 
 CURRENT WINDOW: 7 complete UTC days, ending yesterday (today is excluded)
 BASELINE WEEKS (weighted, not a flat 21-day average — see Baseline weighting below):
-
-- Week 1 = the 7 complete UTC days immediately before the Current Window (days 8–14 before today) — the most recent prior week, weighted 50%
-- Week 2 = the 7 complete UTC days before that (days 15–21 before today) — weighted 35%
-- Week 3 = the 7 complete UTC days before that (days 22–28 before today) — weighted 15%
-
+Week 1 = the 7 complete UTC days immediately before the Current Window (days 8–14 before today) — the most recent prior week, weighted 50%
+Week 2 = the 7 complete UTC days before that (days 15–21 before today) — weighted 35%
+Week 3 = the 7 complete UTC days before that (days 22–28 before today) — weighted 15%
 Note: Tally's 7-day period is a rolling 168 hours up to the snapshot time, and Tally uses weighted hourly averages. This prompt uses complete UTC calendar days and raw counts. When comparing to Tally, note the snapshot time. The comparison is approximate.
 
 Before searching, determine today's date in UTC from live information. State both exact UTC date ranges at the top of the answer.
@@ -565,22 +561,20 @@ Use the worldwide scope and the required languages above. Do not use my account 
 
 Pass 0 — use this minimum source set, then add if needed
 Start from these regions. Do not drop a region:
-
-- Americas (e.g. Reuters, AP, Variety or a major national paper)
-- Europe (e.g. BBC or The Guardian, plus one non-English outlet such as Le Monde or Deutsche Welle)
-- Middle East / Africa (e.g. Al Jazeera or a major regional paper)
-- East Asia (e.g. one Japanese outlet and one Korean or Chinese outlet)
-- South / Southeast Asia (e.g. Times of India or a major Indonesian, Thai, or Philippine outlet)
-- Latin America (e.g. one Spanish- or Portuguese-language outlet)
-- Category trade press for {CATEGORY}
-
+Americas (e.g. Reuters, AP, Variety or a major national paper)
+Europe (e.g. BBC or The Guardian, plus one non-English outlet such as Le Monde or Deutsche Welle)
+Middle East / Africa (e.g. Al Jazeera or a major regional paper)
+East Asia (e.g. one Japanese outlet and one Korean or Chinese outlet)
+South / Southeast Asia (e.g. Times of India or a major Indonesian, Thai, or Philippine outlet)
+Latin America (e.g. one Spanish- or Portuguese-language outlet)
+Category trade press for {CATEGORY}
 Write the outlets you actually searched in Method. You may add outlets. You may not skip a region.
 
 Search (best-effort equal depth on both windows):
 1) Discover candidates from the CURRENT WINDOW ONLY: {CATEGORY} news in the Current Window, in English, and the same query in each required region's language. Also run event-type queries (awards, launches, releases, festivals, rankings, deaths).
 2) For each candidate that looks like it will rank, search the entity name in the Current Window AND separately in EACH of the three Baseline Weeks (Week 1, Week 2, Week 3 defined above), in English and in the local name if different. Use the same query patterns for every week as you used for the Current Window — give Week 1 (the most heavily weighted week) at least as much search effort as the Current Window. LLM search tools tend to surface fewer older articles by default; actively compensate for this, especially for Week 2 and Week 3. Report how many articles you inspected for the Current Window and for each of the three weeks separately. Do not exclude an entity solely because effort was imperfect; note any imbalance in Limits.
 Do not run a separate open-every-article pass. Count articles and headlines you actually retrieved.
-Collect 15–25 candidate entities.
+Collect 40–50 candidate entities.
 
 Retrieval:
 Rank from the articles and headlines you actually retrieved in each window. Do not invent an index-wide total for either window.
@@ -594,11 +588,9 @@ Do not count Wikipedia, social-media posts, search-result snippets, tag pages, s
 
 What to count — PER WINDOW:
 Regional retrieved = distinct qualifying articles you inspected that:
-
-- were published inside that window
-- come from regional/local-language outlets or non-.com country domains
-- name the entity anywhere in the article (headline, lead, or body). Count each article once, even if the entity is mentioned several times.
-
+were published inside that window
+come from regional/local-language outlets or non-.com country domains
+name the entity anywhere in the article (headline, lead, or body). Count each article once, even if the entity is mentioned several times.
 Global retrieved = distinct qualifying international/English articles you inspected inside that same window.
 
 Additional headlines seen = extra matching headlines found in search results inside that window that you did not open. Count only real headlines you saw. Do not use a search engine's "About X results" figure.
@@ -612,26 +604,20 @@ Count every published copy. Do not collapse wire reprints or mirrored copies to 
 An outlet that uses its own headline or adds original reporting still counts as its own article.
 
 Minimum and New rules:
-
-- Require Current Window Count >= 5 to be ranked. Entities below 5 are excluded entirely.
-- Week-over-week check: if Current Window Count < Week 1 Count (days 8-14, the most recent prior week), exclude the entity entirely, even if its Surge would otherwise be high. This matches MACS Emerging's rule that an entity's velocity must not be negative — a 21-day uptrend does not qualify if the most recent week alone is a decline.
-- If Baseline (7-day equivalent) >= 2: use the entity's own Baseline as the effective Baseline.
-- If Baseline (7-day equivalent) < 2: this is a New entity. Set its effective Baseline = g. Do not use 1 or 0.
-- Do not include New entities when calculating g.
-- If both counts are 0, exclude the entity.
-
+Require Current Window Count >= 3 to be ranked. Entities below 3 are excluded entirely. This is an LLM retrieval floor, not the MACS volume floor of 15.
+Week-over-week check: if Current Window Count < Week 1 Count (days 8-14, the most recent prior week), exclude the entity entirely, even if its Surge would otherwise be high. This matches MACS Emerging's rule that an entity's velocity must not be negative — a 21-day uptrend does not qualify if the most recent week alone is a decline.
+If Baseline (7-day equivalent) >= 2: use the entity's own Baseline as the effective Baseline.
+If Baseline (7-day equivalent) < 2: this is a New entity. Set its effective Baseline = g. Do not use 1 or 0.
+Do not include New entities when calculating g.
+If both counts are 0, exclude the entity.
 Surge calculation:
-
-1. Compute g = the LOWER-QUARTILE Baseline (7-day equivalent) among candidates that have Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, not the median.
-2. For every entity with Current >= 5 that also passed the week-over-week check above:
-
+Compute g = the LOWER-QUARTILE Baseline (7-day equivalent) among candidates that have Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, not the median.
+For every entity with Current >= 3 that also passed the week-over-week check above:
 effective Baseline = own Baseline if Baseline >= 2, otherwise g
 Surge = (Current Window Count + g) / (effective Baseline + g)
 Round to 2 decimal places.
-
-1. Rank by Surge, highest first.
-2. Mark New entities in the Surge column as "X.XX (New)".
-
+Rank by Surge, highest first.
+Mark New entities in the Surge column as "X.XX (New)".
 Exclude any entity whose coverage in this window is primarily adult-category content. MACS excludes all adult-category documents from its rankings regardless of channel, so this applies here too.
 
 Do not estimate pages you never saw.
@@ -655,17 +641,16 @@ Then return this table:
 Rank | Entity Name | Entity Type | Surge (decimal) | Current Window Count | Days 8-14 Count (most recent prior week, used for the decline check) | Baseline (7-day eq., weighted) | g used (lower quartile) | Regions represented | Example outlets | Example article URLs | Driver
 
 Table rules:
-
-- Rank by Surge (decimal), highest first. New entities are included in the same table, marked "X.XX (New)" in the Surge column.
-- Entities must have Current Window Count >= 5 AND pass the week-over-week check (Current Window Count >= Days 8-14 Count) to appear. Exclude any entity that fails either test — leave it out, do not list it with a note.
-- Current Window Count is Regional retrieved + Global retrieved + Additional headlines seen for the Current Window.
-- Days 8-14 Count is the same measure, counted only for Week 1 (days 8-14 before today).
-- Baseline (7-day eq., weighted) = (0.50 × Week 1 Count) + (0.35 × Week 2 Count) + (0.15 × Week 3 Count). Keep one decimal place. Do not round to an integer.
-- g used is the lower-quartile Baseline among qualifying candidates, not the median.
-- All count columns must be integers, decimals (e.g. 2.30 or 4.5), or "not available".
-- Regions represented: regions/countries actually present in the sample, not a claim of complete global coverage.
-- Give at least 1 in-window (Current Window) article URL per row when you have one; 2 when available. An entity may still be listed if you have in-window headlines you actually saw but no opened URL. Write "not available" in the URL column. Do not drop the entity for lack of a URL. Do not invent a URL.
-- Driver: one line on the news event that drove the surge, not the sampling bias.`;
+Rank by Surge (decimal), highest first. New entities are included in the same table, marked "X.XX (New)" in the Surge column.
+Entities must have Current Window Count >= 3 AND pass the week-over-week check (Current Window Count >= Days 8-14 Count) to appear. Exclude any entity that fails either test — leave it out, do not list it with a note.
+Current Window Count is Regional retrieved + Global retrieved + Additional headlines seen for the Current Window.
+Days 8-14 Count is the same measure, counted only for Week 1 (days 8-14 before today).
+Baseline (7-day eq., weighted) = (0.50 × Week 1 Count) + (0.35 × Week 2 Count) + (0.15 × Week 3 Count). Keep one decimal place. Do not round to an integer.
+g used is the lower-quartile Baseline among qualifying candidates, not the median.
+All count columns must be integers, decimals (e.g. 2.30 or 4.5), or "not available".
+Regions represented: regions/countries actually present in the sample, not a claim of complete global coverage.
+Give at least 1 in-window (Current Window) article URL per row when you have one; 2 when available. An entity may still be listed if you have in-window headlines you actually saw but no opened URL. Write "not available" in the URL column. Do not drop the entity for lack of a URL. Do not invent a URL.
+Driver: one line on the news event that drove the surge, not the sampling bias.`;
 
 const CURATED_NEWS_WORLDWIDE_SURGE_24H = `You are producing a reproducible news-SURGE extract, not a guess.
 Maximise recall inside the rules below. Do not invent an index-wide total.
@@ -791,29 +776,24 @@ Table rules:
 - Driver: one line on the news event that drove the surge, not the sampling bias.`;
 
 const CURATED_NEWS_COUNTRY_SURGE_7D = `You are producing a reproducible news-SURGE extract that approximates Tally's surge ranking, not velocity.
-
 Maximise recall inside the rules below. Do not invent an index-wide total.
 
 TASK: Rank entities in {CATEGORY} by SURGE in news coverage in {COUNTRY} — how far above each entity's own normal local activity and the category typical the current coverage is, not the raw volume and not the week-over-week percentage change.
 
 SURGE DEFINITION (approximates Tally):
 Surge = (Current Window Count + g) / (effective Baseline + g)
-
-- Current Window Count = local article count in the last 7 complete UTC days
-- Baseline is built from three prior weeks of local coverage, weighted toward the most recent one (see Baseline weighting below) — not a flat 21-day average
-- g = typical baseline of the group, approximated as the LOWER-QUARTILE Baseline (7-day equivalent) of candidates with Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, NOT the median. The candidate pool here (15-25 entities) already skews toward prominent, higher-baseline entities compared to Tally's full-category pool (thousands of entities, mostly low-baseline). Using the lower quartile instead of the median partly corrects for this skew, but Surge values here will still run closer to 1.0 than Tally's own — compare RANK ORDER against MACS, not the raw Surge numbers.
-- A surge of 1.0 is normal. A surge of 2.0 means at least twice the usual volume, damped toward 1.0 for small entities.
-
+Current Window Count = local article count in the last 7 complete UTC days
+Baseline is built from three prior weeks of local coverage, weighted toward the most recent one (see Baseline weighting below) — not a flat 21-day average
+g = typical baseline of the group, approximated as the LOWER-QUARTILE Baseline (7-day equivalent) of candidates with Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, NOT the median. The candidate pool here already skews toward prominent, higher-baseline entities compared to Tally's full-category pool (thousands of entities, mostly low-baseline). Using the lower quartile instead of the median partly corrects for this skew, but Surge values here will still run closer to 1.0 than Tally's own — compare RANK ORDER against MACS, not the raw Surge numbers.
+A surge of 1.0 is normal. A surge of 2.0 means at least twice the usual volume, damped toward 1.0 for small entities.
 Report Surge as a decimal (e.g. 2.30), never as a percentage.
 This is not velocity. Do not rank by (Current − Baseline) / Baseline.
 
 CURRENT WINDOW: 7 complete UTC days, ending yesterday (today is excluded)
 BASELINE WEEKS (weighted, not a flat 21-day average — see Baseline weighting below):
-
-- Week 1 = the 7 complete UTC days immediately before the Current Window (days 8–14 before today) — the most recent prior week, weighted 50%
-- Week 2 = the 7 complete UTC days before that (days 15–21 before today) — weighted 35%
-- Week 3 = the 7 complete UTC days before that (days 22–28 before today) — weighted 15%
-
+Week 1 = the 7 complete UTC days immediately before the Current Window (days 8–14 before today) — the most recent prior week, weighted 50%
+Week 2 = the 7 complete UTC days before that (days 15–21 before today) — weighted 35%
+Week 3 = the 7 complete UTC days before that (days 22–28 before today) — weighted 15%
 LANGUAGES TO SEARCH: use the language mapping table below — do not guess
 Note: Tally's 7-day period is a rolling 168 hours up to the snapshot time, and Tally uses weighted hourly averages. This prompt uses complete UTC calendar days and raw counts. When comparing to Tally, note the snapshot time. The comparison is approximate.
 
@@ -821,16 +801,16 @@ Before searching, determine today's date in UTC from live information. State bot
 
 Use this language mapping to decide which language(s) to search in — do not guess, use exactly this table:
 
-France -> French
-Sweden -> Swedish
-Netherlands -> Dutch
-Japan -> Japanese
-Australia -> English
-Germany -> German
-United States -> English
-Finland -> Finnish AND Swedish (both official — search both)
-United Kingdom -> English
-Canada -> English AND French (both official — search both)
+France → French
+Sweden → Swedish
+Netherlands → Dutch
+Japan → Japanese
+Australia → English
+Germany → German
+United States → English
+Finland → Finnish AND Swedish (both official — search both)
+United Kingdom → English
+Canada → English AND French (both official — search both)
 
 If {COUNTRY} is not in this list, determine its official primary language(s) yourself before searching. Name every language actually searched in Coverage.
 
@@ -847,12 +827,10 @@ Use {COUNTRY} and the language table above to set scope. Do not use my account l
 
 Pass 0 — build a local source list yourself
 Before ranking, identify 10–15 sources for this run:
-
-- major national newspapers and broadcasters in {COUNTRY}
-- widely read digital news sites in {COUNTRY}
-- category trade press for {CATEGORY} in {COUNTRY}
-- country domains such as the ccTLD of {COUNTRY}
-
+major national newspapers and broadcasters in {COUNTRY}
+widely read digital news sites in {COUNTRY}
+category trade press for {CATEGORY} in {COUNTRY}
+country domains such as the ccTLD of {COUNTRY}
 Write the source list in Method. Then search those sources. Do not wait for me to supply outlets.
 
 Search (best-effort equal depth on both windows):
@@ -861,13 +839,11 @@ a) {CATEGORY} + {COUNTRY} + Current Window, in English
 b) the same query in each language from the mapping table above
 c) {CATEGORY} + Current Window restricted to that country's domains/outlets from Pass 0
 d) event-type queries (awards, launches, releases, matches, festivals, rankings, recalls, openings, deaths)
-Collect 15–25 candidate entities.
+Collect 40–50 candidate entities.
 2) For each promising candidate, search once for the Current Window AND separately for EACH of the three Baseline Weeks (Week 1, Week 2, Week 3 defined above):
-
-- local/original name + that window
-- English name + that window
-- name + country domain or a Pass 0 outlet + that window
-
+local/original name + that window
+English name + that window
+name + country domain or a Pass 0 outlet + that window
 Use the same query patterns for every week as you used for the Current Window — give Week 1 (the most heavily weighted week) at least as much search effort as the Current Window. LLM search tools tend to surface fewer older articles by default; actively compensate for this, especially for Week 2 and Week 3. Report how many local articles you inspected for the Current Window and for each of the three weeks separately. Do not exclude an entity solely because effort was imperfect; note any imbalance in Limits.
 3) International on-topic coverage (any window): search the same entities in major international outlets only when the article is about that {COUNTRY} entity or {COUNTRY}'s {CATEGORY} scene. Put these in International retrieved for that window. This is reported for reference only — not included in any window's count.
 
@@ -883,11 +859,9 @@ Do not count Wikipedia, social-media posts, search-result snippets, tag pages, s
 
 What to count — PER WINDOW (local outlets only):
 Local retrieved = distinct qualifying articles you inspected that:
-
-- were published inside that window
-- come from outlets in {COUNTRY} or that country's domains
-- name the entity anywhere in the article (headline, lead, or body). Count each article once, even if the entity is mentioned several times.
-
+were published inside that window
+come from outlets in {COUNTRY} or that country's domains
+name the entity anywhere in the article (headline, lead, or body). Count each article once, even if the entity is mentioned several times.
 International retrieved = distinct qualifying on-topic international articles you inspected inside that same window. Reference only — not included in any window's count.
 
 Additional headlines seen = extra matching headlines from outlets based in {COUNTRY} or that country's domains, found in search results inside that window, that you did not open. Count only real local headlines you saw. Do not use a search engine's "About X results" figure. Do not add headlines from foreign outlets to this count.
@@ -901,26 +875,20 @@ Count every published copy. Do not collapse wire reprints or mirrored copies to 
 A local outlet that uses its own headline or adds reporting still counts as its own article.
 
 Minimum and New rules:
-
-- Require Current Window Count >= 5 to be ranked. Entities below 5 are excluded entirely.
-- Week-over-week check: if Current Window Count < Week 1 Count (days 8-14, the most recent prior week), exclude the entity entirely, even if its Surge would otherwise be high. This matches MACS Emerging's rule that an entity's velocity must not be negative — a 21-day uptrend does not qualify if the most recent week alone is a decline.
-- If Baseline (7-day equivalent) >= 2: use the entity's own Baseline as the effective Baseline.
-- If Baseline (7-day equivalent) < 2: this is a New entity. Set its effective Baseline = g. Do not use 1 or 0.
-- Do not include New entities when calculating g.
-- If both counts are 0, exclude the entity.
-
+Require Current Window Count >= 3 to be ranked. Entities below 3 are excluded entirely. This is an LLM retrieval floor, not the MACS volume floor of 15.
+Week-over-week check: if Current Window Count < Week 1 Count (days 8-14, the most recent prior week), exclude the entity entirely, even if its Surge would otherwise be high. This matches MACS Emerging's rule that an entity's velocity must not be negative — a 21-day uptrend does not qualify if the most recent week alone is a decline.
+If Baseline (7-day equivalent) >= 2: use the entity's own Baseline as the effective Baseline.
+If Baseline (7-day equivalent) < 2: this is a New entity. Set its effective Baseline = g. Do not use 1 or 0.
+Do not include New entities when calculating g.
+If both counts are 0, exclude the entity.
 Surge calculation:
-
-1. Compute g = the LOWER-QUARTILE Baseline (7-day equivalent) among candidates that have Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, not the median.
-2. For every entity with Current >= 5 that also passed the week-over-week check above:
-
+Compute g = the LOWER-QUARTILE Baseline (7-day equivalent) among candidates that have Baseline >= 2 — sort their Baseline values ascending and take the value one quarter of the way up the list, not the median.
+For every entity with Current >= 3 that also passed the week-over-week check above:
 effective Baseline = own Baseline if Baseline >= 2, otherwise g
 Surge = (Current Window Count + g) / (effective Baseline + g)
 Round to 2 decimal places.
-
-1. Rank by Surge, highest first.
-2. Mark New entities in the Surge column as "X.XX (New)".
-
+Rank by Surge, highest first.
+Mark New entities in the Surge column as "X.XX (New)".
 Exclude any entity whose coverage in this window is primarily adult-category content. MACS excludes all adult-category documents from its rankings regardless of channel, so this applies here too.
 
 Do not estimate pages you never saw.
@@ -944,16 +912,15 @@ Then return this table:
 Rank | Entity Name | Entity Type | Surge (decimal) | Current Window Count | Days 8-14 Count (most recent prior week, used for the decline check) | Baseline (7-day eq., weighted) | g used (lower quartile) | International Coverage (reference only, NOT included in any window's count) | Example outlets | Example article URLs | Driver
 
 Table rules:
-
-- Rank by Surge (decimal), highest first. New entities are included in the same table, marked "X.XX (New)" in the Surge column.
-- Entities must have Current Window Count >= 5 AND pass the week-over-week check (Current Window Count >= Days 8-14 Count) to appear. Exclude any entity that fails either test — leave it out, do not list it with a note.
-- Current Window Count and Baseline (7-day eq., weighted) are each Local retrieved + Additional headlines seen (local outlets / local headlines only). International retrieved is excluded from both and reported in its own column instead.
-- Days 8-14 Count is the same local-only measure, counted only for Week 1 (days 8-14 before today).
-- Baseline (7-day eq., weighted) = (0.50 × Week 1 Count) + (0.35 × Week 2 Count) + (0.15 × Week 3 Count). Keep one decimal place. Do not round to an integer.
-- g used is the lower-quartile Baseline among qualifying candidates, not the median.
-- All count columns must be integers, decimals (e.g. 2.30 or 4.5), or "not available".
-- Give at least 1 in-window (Current Window) article URL per row when you have one; 2 when available. An entity may still be listed if you have in-window headlines you actually saw but no opened URL. Write "not available" in the URL column. Do not drop the entity for lack of a URL. Do not invent a URL.
-- Driver: one line on what drove the surge.`;
+Rank by Surge (decimal), highest first. New entities are included in the same table, marked "X.XX (New)" in the Surge column.
+Entities must have Current Window Count >= 3 AND pass the week-over-week check (Current Window Count >= Days 8-14 Count) to appear. Exclude any entity that fails either test — leave it out, do not list it with a note.
+Current Window Count and Baseline (7-day eq., weighted) are each Local retrieved + Additional headlines seen (local outlets / local headlines only). International retrieved is excluded from both and reported in its own column instead.
+Days 8-14 Count is the same local-only measure, counted only for Week 1 (days 8-14 before today).
+Baseline (7-day eq., weighted) = (0.50 × Week 1 Count) + (0.35 × Week 2 Count) + (0.15 × Week 3 Count). Keep one decimal place. Do not round to an integer.
+g used is the lower-quartile Baseline among qualifying candidates, not the median.
+All count columns must be integers, decimals (e.g. 2.30 or 4.5), or "not available".
+Give at least 1 in-window (Current Window) article URL per row when you have one; 2 when available. An entity may still be listed if you have in-window headlines you actually saw but no opened URL. Write "not available" in the URL column. Do not drop the entity for lack of a URL. Do not invent a URL.
+Driver: one line on what drove the surge.`;
 
 const CURATED_NEWS_COUNTRY_SURGE_24H = `You are producing a reproducible news-SURGE extract, not a guess.
 Maximise recall inside the rules below. Do not invent an index-wide total.
